@@ -34,6 +34,32 @@ export interface ValidationOptions extends WikiOptions {
   wikiDir?: string;
 }
 
+export interface SkillsCatalogOptions extends WikiOptions {
+  skillsDir?: string;
+  wikiFile?: string;
+  updateWiki?: boolean;
+  check?: boolean;
+  json?: string;
+  output?: string;
+}
+
+export interface ModuleGraphOptions extends WikiOptions {
+  root?: string;
+  maxDepth?: number;
+  wikiFile?: string;
+  updateWiki?: boolean;
+  json?: string;
+  output?: string;
+}
+
+export interface CoverageOptions extends WikiOptions {
+  wikiDir?: string;
+  skillsDir?: string;
+  maxAgeDays?: number;
+  strict?: boolean;
+  json?: string;
+}
+
 export interface RMemoryOptions extends WikiOptions {
   config?: string;
   wikiDir?: string;
@@ -46,4 +72,7 @@ export function extractApiCatalog(options?: ApiCatalogOptions): string;
 export function extractDbErd(options?: DbErdOptions): string;
 export function validateLinks(options?: ValidationOptions): string;
 export function validateFreshness(options?: ValidationOptions): string;
+export function extractSkillsCatalog(options?: SkillsCatalogOptions): string;
+export function extractModuleGraph(options?: ModuleGraphOptions): string;
+export function validateCoverage(options?: CoverageOptions): string;
 export function syncRMemory(options?: RMemoryOptions): string;

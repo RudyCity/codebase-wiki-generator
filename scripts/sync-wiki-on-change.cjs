@@ -166,6 +166,8 @@ console.log(`\n🔄 [1/4] Wiki Sync triggered. Detected ${changedFiles.length} m
 let needsApiSync = false;
 let needsDbSync = false;
 let needsTopologySync = false;
+let needsSkillsCatalogSync = false;
+let needsModuleGraphSync = false;
 let needsRMemorySync = false;
 
 const apiFilePatterns = [
@@ -196,11 +198,32 @@ const topologyPatterns = [
   /tsconfig/i
 ];
 
+// Skills libraries: one SKILL.md per capability. Any frontmatter edit changes the
+// generated catalog, and a new folder must never stay undocumented.
+const skillsPatterns = [
+  /(^|\/)\.agents\/skills\//i,
+  /(^|\/)\.claude\/skills\//i,
+  /(^|\/)skills\/[^/]+\/SKILL\.md$/i,
+  /(^|\/)SKILL\.md$/i
+];
+
+// Module manifests that change the dependency topology. package.json is included
+// because it can add or drop a workspace member.
+const moduleManifestPatterns = [
+  /(^|\/)package\.json$/i,
+  /(^|\/)Cargo\.toml$/i,
+  /(^|\/)pyproject\.toml$/i,
+  /(^|\/)go\.mod$/i,
+  /(^|\/)manifest\.json$/i
+];
+
 if (changedFiles.length === 0) {
   // Full sync mode if no specific files or explicit trigger
   needsApiSync = true;
   needsDbSync = true;
   needsTopologySync = true;
+  needsSkillsCatalogSync = true;
+  needsModuleGraphSync = true;
   needsRMemorySync = true;
 } else {
   for (const f of changedFiles) {
@@ -208,9 +231,11 @@ if (changedFiles.length === 0) {
     if (apiFilePatterns.some(p => p.test(norm))) needsApiSync = true;
     if (dbFilePatterns.some(p => p.test(norm))) needsDbSync = true;
     if (topologyPatterns.some(p => p.test(norm))) needsTopologySync = true;
+    if (skillsPatterns.some(p => p.test(norm))) needsSkillsCatalogSync = true;
+    if (moduleManifestPatterns.some(p => p.test(norm))) needsModuleGraphSync = true;
   }
   // If anything synced, update RAG memory
-  if (needsApiSync || needsDbSync || needsTopologySync) {
+  if (needsApiSync || needsDbSync || needsTopologySync || needsSkillsCatalogSync || needsModuleGraphSync) {
     needsRMemorySync = true;
   }
 }
@@ -219,6 +244,8 @@ console.log(`🎯 [2/4] Impact Analysis:`);
 console.log(`  - API Catalog Update : ${needsApiSync ? '⚡ YES' : '➖ NO'}`);
 console.log(`  - DB ERD Update      : ${needsDbSync ? '⚡ YES' : '➖ NO'}`);
 console.log(`  - Topology / Index   : ${needsTopologySync ? '⚡ YES' : '➖ NO'}`);
+console.log(`  - Skills Catalog     : ${needsSkillsCatalogSync ? '⚡ YES' : '➖ NO'}`);
+console.log(`  - Module Topology    : ${needsModuleGraphSync ? '⚡ YES' : '➖ NO'}`);
 console.log(`  - RAG Memory Chunking: ${needsRMemorySync ? '⚡ YES' : '➖ NO'}`);
 
 const scriptsDir = __dirname;
@@ -251,6 +278,46 @@ if (needsDbSync) {
     }
   } catch (err) {
     console.error(`❌ DB ERD extraction error: ${err.message}`);
+  }
+}
+
+// 3b. Regenerate generated wiki blocks (skills catalog + module topology).
+// Both are skipped unless their target page already exists, so enabling the sync
+// never silently creates new documentation pages the maintainer did not ask for.
+if (needsSkillsCatalogSync) {
+  const catalogPage = path.join(resolvedWiki, '08-skills-catalog.md');
+  const catalogScript = path.join(scriptsDir, 'extract-skills-catalog.cjs');
+  if (!fs.existsSync(catalogPage)) {
+    console.log('ℹ️ Skills changed but 08-skills-catalog.md does not exist yet; skipping catalog regeneration.');
+  } else if (fs.existsSync(catalogScript)) {
+    const skillsDirArg = config && typeof config.skillsDir === 'string' ? ` --skills-dir "${config.skillsDir}"` : '';
+    try {
+      execSync(`node "${catalogScript}" --update-wiki --wiki-file "${catalogPage.replace(/\\/g, '/')}"${skillsDirArg}`, {
+        cwd: rootDir,
+        stdio: 'inherit'
+      });
+    } catch (err) {
+      console.warn(`⚠️ Skills catalog regeneration warning: ${err.message}`);
+    }
+  }
+}
+
+if (needsModuleGraphSync) {
+  const architecturePage = path.join(resolvedWiki, '01-architecture-overview.md');
+  const graphScript = path.join(scriptsDir, 'extract-module-graph.cjs');
+  const hasMarker = fs.existsSync(architecturePage)
+    && fs.readFileSync(architecturePage, 'utf8').includes('<!-- MODULE_GRAPH_START -->');
+  if (!hasMarker) {
+    console.log('ℹ️ Module manifests changed but the architecture page has no MODULE_GRAPH block; skipping regeneration.');
+  } else if (fs.existsSync(graphScript)) {
+    try {
+      execSync(`node "${graphScript}" --update-wiki --wiki-file "${architecturePage.replace(/\\/g, '/')}"`, {
+        cwd: rootDir,
+        stdio: 'inherit'
+      });
+    } catch (err) {
+      console.warn(`⚠️ Module topology regeneration warning: ${err.message}`);
+    }
   }
 }
 

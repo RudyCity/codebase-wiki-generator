@@ -25,6 +25,9 @@ const COMMANDS = {
   'freshness': { script: 'validate-wiki-freshness.cjs', desc: 'Check documentation freshness against git history' },
   'extract-api': { script: 'extract-api-catalog.cjs', desc: 'Extract API routes catalog into markdown table' },
   'extract-erd': { script: 'extract-db-erd.cjs', desc: 'Extract database schemas into Mermaid erDiagram' },
+  'extract-skills': { script: 'extract-skills-catalog.cjs', desc: 'Generate the skills/capability catalog page from SKILL.md frontmatter' },
+  'extract-graph': { script: 'extract-module-graph.cjs', desc: 'Generate the module topology graph from build manifests' },
+  'coverage': { script: 'validate-wiki-coverage.cjs', desc: 'Gate wiki coverage, generated-page drift and placeholder text' },
   'rmemory': { script: 'sync-wiki-to-rmemory.cjs', desc: 'Generate semantic RAG memory chunks for AI agents' },
   'install-skill': { script: 'install-skill.cjs', desc: 'Install this skill suite into target project or global agent store' },
   'setup-hooks': { script: 'setup-git-hooks.cjs', desc: 'Configure Git pre-commit and post-merge hooks for wiki sync' }

@@ -51,6 +51,35 @@ module.exports = {
     if (options.wikiDir) args.push('--wiki-dir', `"${options.wikiDir}"`);
     return runScript('validate-wiki-links.cjs', args, options);
   },
+  extractSkillsCatalog: (options = {}) => {
+    const args = [];
+    if (options.skillsDir) args.push('--skills-dir', `"${options.skillsDir}"`);
+    if (options.wikiFile) args.push('--wiki-file', `"${options.wikiFile}"`);
+    if (options.updateWiki) args.push('--update-wiki');
+    if (options.check) args.push('--check');
+    if (options.json) args.push('--json', `"${options.json}"`);
+    if (options.output) args.push('--output', `"${options.output}"`);
+    return runScript('extract-skills-catalog.cjs', args, options);
+  },
+  extractModuleGraph: (options = {}) => {
+    const args = [];
+    if (options.root) args.push('--root', `"${options.root}"`);
+    if (options.maxDepth) args.push('--max-depth', `${options.maxDepth}`);
+    if (options.wikiFile) args.push('--wiki-file', `"${options.wikiFile}"`);
+    if (options.updateWiki) args.push('--update-wiki');
+    if (options.json) args.push('--json', `"${options.json}"`);
+    if (options.output) args.push('--output', `"${options.output}"`);
+    return runScript('extract-module-graph.cjs', args, options);
+  },
+  validateCoverage: (options = {}) => {
+    const args = [];
+    if (options.wikiDir) args.push('--wiki-dir', `"${options.wikiDir}"`);
+    if (options.skillsDir) args.push('--skills-dir', `"${options.skillsDir}"`);
+    if (options.maxAgeDays) args.push('--max-age-days', `${options.maxAgeDays}`);
+    if (options.strict) args.push('--strict');
+    if (options.json) args.push('--json', `"${options.json}"`);
+    return runScript('validate-wiki-coverage.cjs', args, options);
+  },
   validateFreshness: (options = {}) => {
     const args = [];
     if (options.wikiDir) args.push('--wiki-dir', `"${options.wikiDir}"`);

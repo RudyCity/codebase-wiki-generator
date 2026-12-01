@@ -108,7 +108,10 @@ if (!isGlobal && injectScripts) {
         'wiki:sync': `node ${relSkillPath}/scripts/sync-wiki-on-change.cjs`,
         'wiki:watch': `node ${relSkillPath}/scripts/watch-and-sync.cjs`,
         'wiki:stop': `node ${relSkillPath}/scripts/watch-and-sync.cjs --stop`,
-        'wiki:validate': `node ${relSkillPath}/scripts/validate-wiki-links.cjs`
+        'wiki:validate': `node ${relSkillPath}/scripts/validate-wiki-links.cjs`,
+        'wiki:coverage': `node ${relSkillPath}/scripts/validate-wiki-coverage.cjs --strict`,
+        'wiki:skills': `node ${relSkillPath}/scripts/extract-skills-catalog.cjs --update-wiki`,
+        'wiki:graph': `node ${relSkillPath}/scripts/extract-module-graph.cjs --update-wiki`
       };
 
       let modified = false;
@@ -121,7 +124,7 @@ if (!isGlobal && injectScripts) {
 
       if (modified) {
         fs.writeFileSync(pkgJsonPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
-        console.log(`✅ [3/3] Injected shortcut scripts into package.json (wiki:scaffold, wiki:sync, wiki:watch, wiki:validate)`);
+        console.log(`✅ [3/3] Injected shortcut scripts into package.json (wiki:scaffold, wiki:sync, wiki:watch, wiki:validate, wiki:coverage, wiki:skills, wiki:graph)`);
       } else {
         console.log(`ℹ️ [3/3] package.json scripts already present.`);
       }
